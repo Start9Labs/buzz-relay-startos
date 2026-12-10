@@ -68,11 +68,11 @@ const dict = {
   'Enable Push Notifications': 99,
   "Lets the relay ask a push gateway to wake members' phones when they have new messages. Off by default.": 100,
   'Push Gateway URL': 101,
-  'The exact HTTPS delivery URL of the push gateway, ending in /v1/deliveries or /v1/deliveries/apns. The default is the public Buzz gateway. The relay holds no Apple or Google push keys; the gateway does.': 102,
-  'Must be an http(s) URL ending in /v1/deliveries or /v1/deliveries/apns, with no credentials, query or fragment': 103,
+  'The delivery URL uses the exact path ${path}. The default is the public Buzz gateway.': 102,
+  'Enter an HTTP(S) URL with the exact path ${path} and no credentials, query or fragment. HTTPS must use its default port.': 103,
   'Configure Push Notifications': 104,
   'Turn mobile push notifications on or off, and choose which push gateway the relay uses.': 105,
-  'If the relay is running, saving this restarts it. Upstream advises that turning push off again means every relay process must be replaced, and that any queued notifications be reviewed before you re-enable it.': 106,
+  'Turning push on or off, or changing the gateway while push is on, restarts a running relay. Turning push off keeps queued notifications. Review the queue before turning push back on.': 106,
 
   // init/migrateDatabase.ts
   'Applying database migrations': 98,

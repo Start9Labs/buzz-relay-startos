@@ -66,7 +66,7 @@ Two volumes, and they are backed up by different mechanisms — see [Backups and
 
 ## File Models
 
-One model, `store.json`, and it holds both the service's generated secrets and the two fields that decide the relay's identity.
+One model, `store.json`, holds the service's generated secrets, relay identity, and package-managed settings.
 
 | File         | Format | Modelled                | Written by                                     |
 | ------------ | ------ | ----------------------- | ---------------------------------------------- |
@@ -86,6 +86,8 @@ These two look redundant and are not. Confusing them is the most consequential m
 Upstream keys a community by the authority of `RELAY_URL` — `communities.host`, unique on `lower(host)`, with no alias table — and `ensure_configured_community` creates a **new, empty community** for any host it has not seen before. So re-pointing a running relay at a different address does not move the community: it strands the original one's members, channels, and messages under the old host, and presents the user with an empty relay. `boundRelayUrl` exists precisely so that first start's choice cannot be silently overwritten.
 
 **`memberNames`** holds display names for relay members, written only by [Manage Members](#actions). Membership itself always comes from `buzz-admin list-members` — upstream's roster has no name column, so the names are this package's alone. It is a list rather than a pubkey-keyed object because `FileHelper.merge` unions object keys, which would make a removed member's name impossible to drop.
+
+**`push`** holds the enable flag and saved delivery URL. Missing or invalid settings leave push off without switching to the public gateway. Turning push off keeps a valid saved URL for later.
 
 ## Dependencies
 
@@ -123,13 +125,11 @@ Add or remove relay members and set their roles. Run it whenever the membership 
 
 ### Configure Push Notifications
 
-Turns mobile push (NIP-PL) on or off and sets the push gateway. Off by default.
+Run this to opt a relay into mobile push (NIP-PL), switch gateways, or stop sending wake requests.
 
-- **What it changes:** `pushEnabled` and `pushGatewayUrl` in `store.json`. `main.ts` passes `BUZZ_PUSH_ENABLED` always, and `BUZZ_PUSH_GATEWAY_DELIVERY_URL` only when push is on and a URL is saved.
-- **Why both fields:** upstream refuses to start with `BUZZ_PUSH_ENABLED=true` and no delivery URL. The URL must be an exact HTTP(S) `/v1/deliveries` or `/v1/deliveries/apns` with no credentials, query or fragment; the action enforces the same rule. Default: `https://push.buzz.xyz/v1/deliveries/apns`.
-- **No keys here:** APNs/FCM credentials live on the gateway, never the relay.
-- **Rolling back:** upstream says disabling needs every relay writer/worker replaced and the retained queue reviewed before re-enabling (`docs/push-gateway-deployment.md`). Saving restarts the relay, which replaces them.
-- **Repeat safety:** safe to re-run; the last values win.
+- **What it changes:** `push` in `store.json`. The relay gets `BUZZ_PUSH_ENABLED` on every launch and `BUZZ_PUSH_GATEWAY_DELIVERY_URL` only when enabled with a valid URL. An invalid submission leaves the saved settings unchanged.
+- **Custom gateway:** Mobile builds must also point `BUZZ_PUSH_GATEWAY_URL` at that gateway's origin. The relay uses the delivery URL; it does not hold APNs credentials or change the gateway the app enrolls with.
+- **Restart and repeat safety:** A change to the effective settings replaces the relay process, including its writer and push workers. Saving the same effective settings does not restart it. Disabling preserves the database queue; eligible retained work can resume on re-enable.
 
 ### Set Relay Owner
 
@@ -215,11 +215,14 @@ volumes:
   db: /var/lib/postgresql
 file_models:
   - store.json
-startos_managed_env_vars: []
+startos_managed_env_vars:
+  - BUZZ_PUSH_ENABLED
+  - BUZZ_PUSH_GATEWAY_DELIVERY_URL
 dependencies: []
 interfaces:
   relay: { type: api, port: 80 }
 actions:
+  - configure-push
   - manage-members
   - set-owner-pubkey
   - set-relay-url # hidden; raised by task only

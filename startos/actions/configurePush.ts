@@ -1,15 +1,14 @@
-import { storeJson } from '../fileModels/store.json'
+import {
+  PUSH_GATEWAY_DELIVERY_PATH,
+  pushGatewayUrlSchema,
+  storeJson,
+} from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
 
 const { InputSpec, Value } = sdk
 
-// Upstream's public gateway, the same URL its compose template ships.
-const DEFAULT_GATEWAY = 'https://push.buzz.xyz/v1/deliveries/apns'
-
-// Mirrors upstream's parse_push_gateway_delivery_url: exact /v1/deliveries (or
-// the older /v1/deliveries/apns) path, no credentials, query or fragment.
-const GATEWAY_REGEX = '^https?://[^/?#@\\s]+/v1/deliveries(/apns)?$'
+const DEFAULT_GATEWAY = `https://push.buzz.xyz${PUSH_GATEWAY_DELIVERY_PATH}`
 
 const inputSpec = InputSpec.of({
   enabled: Value.toggle({
@@ -22,27 +21,18 @@ const inputSpec = InputSpec.of({
   gatewayUrl: Value.text({
     name: i18n('Push Gateway URL'),
     description: i18n(
-      'The exact HTTPS delivery URL of the push gateway, ending in /v1/deliveries or /v1/deliveries/apns. The default is the public Buzz gateway. The relay holds no Apple or Google push keys; the gateway does.',
+      'The delivery URL uses the exact path ${path}. The default is the public Buzz gateway.',
+      { path: PUSH_GATEWAY_DELIVERY_PATH },
     ),
     required: true,
     masked: false,
     default: DEFAULT_GATEWAY,
-    patterns: [
-      {
-        regex: GATEWAY_REGEX,
-        description: i18n(
-          'Must be an http(s) URL ending in /v1/deliveries or /v1/deliveries/apns, with no credentials, query or fragment',
-        ),
-      },
-    ],
+    patterns: [],
     minLength: null,
     maxLength: null,
   }),
 })
 
-// No `only-stopped` and no `effects.restart()`: pushEnabled and pushGatewayUrl
-// are inside main's `.const()` store projection, so writing them re-runs
-// setupMain with the new env (same reactive path as setOwnerPubkey).
 export const configurePush = sdk.Action.withInput(
   'configure-push',
   async () => ({
@@ -51,7 +41,7 @@ export const configurePush = sdk.Action.withInput(
       'Turn mobile push notifications on or off, and choose which push gateway the relay uses.',
     ),
     warning: i18n(
-      'If the relay is running, saving this restarts it. Upstream advises that turning push off again means every relay process must be replaced, and that any queued notifications be reviewed before you re-enable it.',
+      'Turning push on or off, or changing the gateway while push is on, restarts a running relay. Turning push off keeps queued notifications. Review the queue before turning push back on.',
     ),
     allowedStatuses: 'any',
     group: null,
@@ -59,26 +49,24 @@ export const configurePush = sdk.Action.withInput(
   }),
   inputSpec,
   async () => {
-    const s = await storeJson
-      .read((x) => ({ on: x.pushEnabled, url: x.pushGatewayUrl }))
-      .once()
+    const push = await storeJson.read((s) => s.push).once()
     return {
-      enabled: s?.on ?? false,
-      gatewayUrl: s?.url ?? DEFAULT_GATEWAY,
+      enabled: push?.enabled ?? false,
+      gatewayUrl: push?.gatewayUrl ?? DEFAULT_GATEWAY,
     }
   },
   async ({ effects, input }) => {
-    const url = input.gatewayUrl.trim()
-    if (!new RegExp(GATEWAY_REGEX).test(url)) {
+    const gatewayUrl = pushGatewayUrlSchema.safeParse(input.gatewayUrl)
+    if (!gatewayUrl.success) {
       throw new Error(
         i18n(
-          'Must be an http(s) URL ending in /v1/deliveries or /v1/deliveries/apns, with no credentials, query or fragment',
+          'Enter an HTTP(S) URL with the exact path ${path} and no credentials, query or fragment. HTTPS must use its default port.',
+          { path: PUSH_GATEWAY_DELIVERY_PATH },
         ),
       )
     }
     await storeJson.merge(effects, {
-      pushEnabled: input.enabled,
-      pushGatewayUrl: url,
+      push: { enabled: input.enabled, gatewayUrl: gatewayUrl.data },
     })
   },
 )

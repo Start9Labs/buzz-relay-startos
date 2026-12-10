@@ -28,8 +28,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
       gitHookHmacSecret: s.gitHookHmacSecret,
       ownerPubkey: s.ownerPubkey,
       relayUrl: s.relayUrl,
-      pushEnabled: s.pushEnabled,
-      pushGatewayUrl: s.pushGatewayUrl,
+      pushGatewayUrl: s.push.enabled ? s.push.gatewayUrl : undefined,
     }))
     .const(effects)
 
@@ -40,10 +39,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
   const relayPrivateKey = store?.relayPrivateKey ?? ''
   const gitHookHmacSecret = store?.gitHookHmacSecret ?? ''
   const ownerPubkey = store?.ownerPubkey ?? ''
-  // Only a saved, valid gateway URL turns push on: upstream exits at startup
-  // when BUZZ_PUSH_ENABLED=true has no BUZZ_PUSH_GATEWAY_DELIVERY_URL.
-  const pushGatewayUrl = store?.pushGatewayUrl ?? ''
-  const pushEnabled = (store?.pushEnabled ?? false) && pushGatewayUrl !== ''
+  const pushGatewayUrl = store?.pushGatewayUrl
 
   // First start binds the community to whichever address the user settled on;
   // every start after that serves that same host regardless of what relayUrl
@@ -297,12 +293,12 @@ export const main = sdk.setupMain(async ({ effects }) => {
             // has to be an address that client can actually reach. Sharing the
             // relay's host (interfaces.ts) is what guarantees that.
             BUZZ_PAIRING_RELAY_URL: pairingUrl,
-            // Mobile push, off unless the Configure Push Notifications action
-            // turned it on. The relay holds no APNs/FCM keys; the gateway does.
-            BUZZ_PUSH_ENABLED: pushEnabled ? 'true' : 'false',
-            ...(pushEnabled
-              ? { BUZZ_PUSH_GATEWAY_DELIVERY_URL: pushGatewayUrl }
-              : {}),
+            ...(pushGatewayUrl
+              ? {
+                  BUZZ_PUSH_ENABLED: 'true',
+                  BUZZ_PUSH_GATEWAY_DELIVERY_URL: pushGatewayUrl,
+                }
+              : { BUZZ_PUSH_ENABLED: 'false' }),
           },
         },
         ready: {

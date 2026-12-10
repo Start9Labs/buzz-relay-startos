@@ -1,6 +1,21 @@
 import { FileHelper, z } from '@start9labs/start-sdk'
 import { sdk } from '../sdk'
 
+export const PUSH_GATEWAY_DELIVERY_PATH = '/v1/deliveries/apns'
+
+// Matches Buzz Relay 0.3.0's delivery URL contract.
+export const pushGatewayUrlSchema = z
+  .url({ protocol: /^https?$/, normalize: true })
+  .pipe(
+    z.string().refine((value) => {
+      const url = new URL(value)
+      return (
+        value === `${url.origin}${PUSH_GATEWAY_DELIVERY_PATH}` &&
+        (url.protocol === 'http:' || url.port === '')
+      )
+    }),
+  )
+
 const shape = z.looseObject({
   // Internal secrets, auto-generated at install (see init/seedFiles.ts).
   // Never shown to the user.
@@ -32,14 +47,22 @@ const shape = z.looseObject({
   // membership itself always comes from `buzz-admin list-members`. A list
   // rather than a pubkey-keyed object because FileHelper.merge unions object
   // keys — a removed member's name could then never be dropped.
-  // Mobile push (NIP-PL), written only by actions/configurePush.ts. Off unless
-  // the user turns it on. The relay refuses to start with push enabled and no
-  // gateway URL, so the two are always saved together.
-  pushEnabled: z.boolean().catch(false),
-  pushGatewayUrl: z.string().optional().catch(undefined),
   memberNames: z
     .array(z.looseObject({ pubkey: z.string(), name: z.string() }))
     .catch([]),
+  // An invalid saved gateway never activates a fallback gateway.
+  push: z
+    .discriminatedUnion('enabled', [
+      z.looseObject({
+        enabled: z.literal(true),
+        gatewayUrl: pushGatewayUrlSchema,
+      }),
+      z.looseObject({
+        enabled: z.literal(false),
+        gatewayUrl: pushGatewayUrlSchema.optional().catch(undefined),
+      }),
+    ])
+    .catch({ enabled: false, gatewayUrl: undefined }),
 })
 
 export const storeJson = FileHelper.json(
