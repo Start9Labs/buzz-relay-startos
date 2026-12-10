@@ -87,7 +87,7 @@ Upstream keys a community by the authority of `RELAY_URL` — `communities.host`
 
 **`memberNames`** holds display names for relay members, written only by [Manage Members](#actions). Membership itself always comes from `buzz-admin list-members` — upstream's roster has no name column, so the names are this package's alone. It is a list rather than a pubkey-keyed object because `FileHelper.merge` unions object keys, which would make a removed member's name impossible to drop.
 
-**`push`** holds the enable flag and saved delivery URL. Missing or invalid settings leave push off without switching to the public gateway. Turning push off keeps a valid saved URL for later.
+**`pushEnabled`** is off by default and is set by [Configure Push Notifications](#configure-push-notifications).
 
 ## Dependencies
 
@@ -125,11 +125,10 @@ Add or remove relay members and set their roles. Run it whenever the membership 
 
 ### Configure Push Notifications
 
-Run this to opt a relay into mobile push (NIP-PL), switch gateways, or stop sending wake requests.
+Run this to opt a relay into mobile push (NIP-PL) through the public Buzz gateway or to stop sending wake requests.
 
-- **What it changes:** `push` in `store.json`. The relay gets `BUZZ_PUSH_ENABLED` on every launch and `BUZZ_PUSH_GATEWAY_DELIVERY_URL` only when enabled with a valid URL. An invalid submission leaves the saved settings unchanged.
-- **Custom gateway:** Mobile builds must also point `BUZZ_PUSH_GATEWAY_URL` at that gateway's origin. The relay uses the delivery URL; it does not hold APNs credentials or change the gateway the app enrolls with.
-- **Restart and repeat safety:** A change to the effective settings replaces the relay process, including its writer and push workers. Saving the same effective settings does not restart it. Disabling preserves the database queue; eligible retained work can resume on re-enable.
+- **What it changes:** `pushEnabled` in `store.json`. The relay gets `BUZZ_PUSH_ENABLED` on every launch and the fixed public Buzz delivery URL in `BUZZ_PUSH_GATEWAY_DELIVERY_URL` only when enabled.
+- **Restart and repeat safety:** Changing the flag replaces the relay process, including its writer and push workers. Saving the same value does not restart it. Disabling preserves the database queue; eligible retained work can resume on re-enable.
 
 ### Set Relay Owner
 

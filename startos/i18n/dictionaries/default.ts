@@ -66,13 +66,10 @@ const dict = {
 
   // actions/configurePush.ts
   'Enable Push Notifications': 99,
-  "Lets the relay ask a push gateway to wake members' phones when they have new messages. Off by default.": 100,
-  'Push Gateway URL': 101,
-  'The delivery URL uses the exact path ${path}. The default is the public Buzz gateway.': 102,
-  'Enter an HTTP(S) URL with the exact path ${path} and no credentials, query or fragment. HTTPS must use its default port.': 103,
+  "Lets the relay ask the public Buzz gateway to wake members' phones when they have new messages.": 100,
   'Configure Push Notifications': 104,
-  'Turn mobile push notifications on or off, and choose which push gateway the relay uses.': 105,
-  'Turning push on or off, or changing the gateway while push is on, restarts a running relay. Turning push off keeps queued notifications. Review the queue before turning push back on.': 106,
+  'Turn mobile push notifications on or off.': 105,
+  'Changing this setting restarts a running relay. Turning push off keeps queued notifications. Review the queue before turning push back on.': 106,
 
   // init/migrateDatabase.ts
   'Applying database migrations': 98,

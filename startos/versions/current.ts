@@ -4,15 +4,15 @@ export const current = VersionInfo.of({
   version: '0.3.0:2',
   releaseNotes: {
     en_US:
-      'Adds a Configure Push Notifications action to turn mobile push on or off and choose the push gateway (the public Buzz gateway by default). Push stays off until you enable it.',
+      'Adds a Configure Push Notifications action to turn mobile push on or off. Push uses the public Buzz gateway and is off by default.',
     es_ES:
-      'Añade la acción Configurar notificaciones push para activar o desactivar el push móvil y elegir la pasarela (por defecto, la pasarela pública de Buzz). El push sigue desactivado hasta que lo actives.',
+      'Añade la acción Configurar notificaciones push para activar o desactivar las notificaciones push móviles. Se usa la pasarela pública de Buzz y las notificaciones push están desactivadas por defecto.',
     de_DE:
-      'Fügt die Aktion Push-Benachrichtigungen konfigurieren hinzu, um mobiles Push ein- oder auszuschalten und das Gateway zu wählen (standardmäßig das öffentliche Buzz-Gateway). Push bleibt aus, bis Sie es aktivieren.',
+      'Fügt die Aktion „Push-Benachrichtigungen konfigurieren“ hinzu, um mobile Push-Benachrichtigungen ein- oder auszuschalten. Push nutzt das öffentliche Buzz-Gateway und ist standardmäßig aus.',
     pl_PL:
-      'Dodaje akcję Skonfiguruj powiadomienia push do włączania i wyłączania mobilnych powiadomień push oraz wyboru bramki (domyślnie publiczna bramka Buzz). Push pozostaje wyłączony, dopóki go nie włączysz.',
+      'Dodaje akcję Skonfiguruj powiadomienia push do włączania i wyłączania powiadomień mobilnych. Powiadomienia push korzystają z publicznej bramki Buzz i są domyślnie wyłączone.',
     fr_FR:
-      "Ajoute l'action Configurer les notifications push pour activer ou désactiver le push mobile et choisir la passerelle (la passerelle publique de Buzz par défaut). Le push reste désactivé tant que vous ne l'activez pas.",
+      "Ajoute l'action Configurer les notifications push pour activer ou désactiver les notifications mobiles. Elles passent par la passerelle publique de Buzz et sont désactivées par défaut.",
   },
   migrations: {
     up: async ({ effects }) => {},
