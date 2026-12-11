@@ -18,6 +18,10 @@ export const PAIRING_PATH = '/pair'
 export const MINIO_PORT = 9000
 export const MINIO_BUCKET = 'buzz-media'
 
+// Buzz Relay 0.3.0 requires the legacy delivery path.
+export const PUSH_GATEWAY_DELIVERY_URL =
+  'https://push.buzz.xyz/v1/deliveries/apns'
+
 // Shared between main.ts (daemon setup) and backups.ts (withPgDump) so the
 // two agree on where Postgres actually lives.
 export const POSTGRES_PATH = '/var/lib/postgresql'

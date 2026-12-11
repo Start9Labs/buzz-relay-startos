@@ -64,6 +64,13 @@ const dict = {
   'The same Nostr identity is listed twice. Each member can appear only once.': 84,
   "That is the relay owner's own key. The owner is always a member — change that identity with Set Relay Owner.": 85,
 
+  // actions/configurePush.ts
+  'Enable Push Notifications': 99,
+  "Lets the relay ask the public Buzz gateway to wake members' phones when they have new messages.": 100,
+  'Configure Push Notifications': 104,
+  'Turn mobile push notifications on or off.': 105,
+  'Changing this setting restarts a running relay. Turning push off keeps queued notifications. Review the queue before turning push back on.': 106,
+
   // init/migrateDatabase.ts
   'Applying database migrations': 98,
 } as const

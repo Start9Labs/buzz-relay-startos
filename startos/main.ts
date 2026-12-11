@@ -9,6 +9,7 @@ import {
   postgresDaemons,
   postgresUrl,
   PROXY_PORT,
+  PUSH_GATEWAY_DELIVERY_URL,
   RELAY_HEALTH_PORT,
   RELAY_PORT,
 } from './utils'
@@ -28,6 +29,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
       gitHookHmacSecret: s.gitHookHmacSecret,
       ownerPubkey: s.ownerPubkey,
       relayUrl: s.relayUrl,
+      pushEnabled: s.pushEnabled,
     }))
     .const(effects)
 
@@ -38,6 +40,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
   const relayPrivateKey = store?.relayPrivateKey ?? ''
   const gitHookHmacSecret = store?.gitHookHmacSecret ?? ''
   const ownerPubkey = store?.ownerPubkey ?? ''
+  const pushEnabled = store?.pushEnabled
 
   // First start binds the community to whichever address the user settled on;
   // every start after that serves that same host regardless of what relayUrl
@@ -291,6 +294,12 @@ export const main = sdk.setupMain(async ({ effects }) => {
             // has to be an address that client can actually reach. Sharing the
             // relay's host (interfaces.ts) is what guarantees that.
             BUZZ_PAIRING_RELAY_URL: pairingUrl,
+            ...(pushEnabled
+              ? {
+                  BUZZ_PUSH_ENABLED: 'true',
+                  BUZZ_PUSH_GATEWAY_DELIVERY_URL: PUSH_GATEWAY_DELIVERY_URL,
+                }
+              : { BUZZ_PUSH_ENABLED: 'false' }),
           },
         },
         ready: {

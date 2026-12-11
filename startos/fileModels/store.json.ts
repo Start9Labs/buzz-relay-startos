@@ -1,6 +1,8 @@
 import { FileHelper, z } from '@start9labs/start-sdk'
 import { sdk } from '../sdk'
 
+export const DEFAULT_PUSH_ENABLED = false
+
 const shape = z.looseObject({
   // Internal secrets, auto-generated at install (see init/seedFiles.ts).
   // Never shown to the user.
@@ -35,6 +37,7 @@ const shape = z.looseObject({
   memberNames: z
     .array(z.looseObject({ pubkey: z.string(), name: z.string() }))
     .catch([]),
+  pushEnabled: z.boolean().catch(DEFAULT_PUSH_ENABLED),
 })
 
 export const storeJson = FileHelper.json(

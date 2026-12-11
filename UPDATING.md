@@ -41,7 +41,9 @@ curl -sL "https://raw.githubusercontent.com/block/buzz/$COMMIT/crates/buzz-relay
    release.
 3. Re-read the relay's env surface for anything added, removed, or renamed:
    `crates/buzz-relay/src/config.rs` against the env block in `startos/main.ts`.
-   A silently-dropped variable will not fail the build.
+   A silently-dropped variable will not fail the build. Switch the path in
+   `PUSH_GATEWAY_DELIVERY_URL` (`startos/utils/constants.ts`) to `/v1/deliveries`
+   once the pinned relay accepts it, and verify push through the public gateway.
 4. Re-read `crates/buzz-pair-relay/src/lib.rs`'s "Deployment" section. It is the
    contract `assets/Caddyfile` implements — the sidecar stays on loopback, only
    `/pair` reaches it, and the proxy enforces the read timeout. If upstream

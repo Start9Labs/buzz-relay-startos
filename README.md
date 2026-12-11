@@ -66,7 +66,7 @@ Two volumes, and they are backed up by different mechanisms — see [Backups and
 
 ## File Models
 
-One model, `store.json`, and it holds both the service's generated secrets and the two fields that decide the relay's identity.
+One model, `store.json`, holds the service's generated secrets, relay identity, and package-managed settings.
 
 | File         | Format | Modelled                | Written by                                     |
 | ------------ | ------ | ----------------------- | ---------------------------------------------- |
@@ -86,6 +86,8 @@ These two look redundant and are not. Confusing them is the most consequential m
 Upstream keys a community by the authority of `RELAY_URL` — `communities.host`, unique on `lower(host)`, with no alias table — and `ensure_configured_community` creates a **new, empty community** for any host it has not seen before. So re-pointing a running relay at a different address does not move the community: it strands the original one's members, channels, and messages under the old host, and presents the user with an empty relay. `boundRelayUrl` exists precisely so that first start's choice cannot be silently overwritten.
 
 **`memberNames`** holds display names for relay members, written only by [Manage Members](#actions). Membership itself always comes from `buzz-admin list-members` — upstream's roster has no name column, so the names are this package's alone. It is a list rather than a pubkey-keyed object because `FileHelper.merge` unions object keys, which would make a removed member's name impossible to drop.
+
+**`pushEnabled`** is off by default and is set by [Configure Push Notifications](#configure-push-notifications).
 
 ## Dependencies
 
@@ -111,7 +113,7 @@ Install, update and restore start PostgreSQL temporarily and run upstream's `buz
 
 ## Actions
 
-Two are user-facing. The third is hidden and reachable only through the task that raises it.
+Three are user-facing. The fourth is hidden and reachable only through the task that raises it.
 
 ### Manage Members
 
@@ -120,6 +122,13 @@ Add or remove relay members and set their roles. Run it whenever the membership 
 - **What it changes:** the upstream roster via `buzz-admin`, plus `memberNames` in `store.json` for the display names upstream does not store.
 - **Availability:** only while the service is running — it shells into the relay to read the live roster.
 - **Repeat safety:** idempotent; it writes the full membership each time.
+
+### Configure Push Notifications
+
+Run this to opt a relay into mobile push (NIP-PL) through the public Buzz gateway or to stop sending wake requests.
+
+- **What it changes:** `pushEnabled` in `store.json`. The relay gets `BUZZ_PUSH_ENABLED` on every launch and the fixed public Buzz delivery URL in `BUZZ_PUSH_GATEWAY_DELIVERY_URL` only when enabled.
+- **Restart and repeat safety:** Changing the flag replaces the relay process, including its writer and push workers. Saving the same value does not restart it. Disabling preserves the database queue; eligible retained work can resume on re-enable.
 
 ### Set Relay Owner
 
@@ -205,11 +214,14 @@ volumes:
   db: /var/lib/postgresql
 file_models:
   - store.json
-startos_managed_env_vars: []
+startos_managed_env_vars:
+  - BUZZ_PUSH_ENABLED
+  - BUZZ_PUSH_GATEWAY_DELIVERY_URL
 dependencies: []
 interfaces:
   relay: { type: api, port: 80 }
 actions:
+  - configure-push
   - manage-members
   - set-owner-pubkey
   - set-relay-url # hidden; raised by task only
