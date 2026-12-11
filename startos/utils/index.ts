@@ -17,7 +17,7 @@ export function postgresDaemons(effects: T.Effects, password: string) {
     effects,
     { imageId: 'postgres' },
     sdk.Mounts.of().mountVolume({
-      volumeId: 'db',
+      volume: sdk.volumes.db,
       subpath: null,
       mountpoint: POSTGRES_PATH,
       readonly: false,
@@ -37,17 +37,20 @@ export function postgresDaemons(effects: T.Effects, password: string) {
     },
     ready: {
       display: null,
-      fn: async () => {
-        const result = await subcontainer.exec([
-          'pg_isready',
-          '-q',
-          '-h',
-          '127.0.0.1',
-          '-U',
-          POSTGRES_USER,
-          '-d',
-          POSTGRES_DB,
-        ])
+      fn: async (signal) => {
+        const result = await subcontainer.exec(
+          [
+            'pg_isready',
+            '-q',
+            '-h',
+            '127.0.0.1',
+            '-U',
+            POSTGRES_USER,
+            '-d',
+            POSTGRES_DB,
+          ],
+          { abort: signal },
+        )
         return result.exitCode === 0
           ? { result: 'success', message: i18n('PostgreSQL is ready') }
           : {
