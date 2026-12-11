@@ -66,7 +66,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     effects,
     { imageId: 'redis' },
     sdk.Mounts.of().mountVolume({
-      volumeId: 'main',
+      volume: sdk.volumes.main,
       subpath: 'redis',
       mountpoint: '/data',
       readonly: false,
@@ -83,7 +83,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     effects,
     { imageId: 'minio' },
     sdk.Mounts.of().mountVolume({
-      volumeId: 'main',
+      volume: sdk.volumes.main,
       subpath: 'minio',
       mountpoint: '/data',
       readonly: false,
@@ -98,7 +98,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     effects,
     { imageId: 'buzz-relay' },
     sdk.Mounts.of().mountVolume({
-      volumeId: 'main',
+      volume: sdk.volumes.main,
       subpath: 'git',
       mountpoint: '/data/git',
       readonly: false,
@@ -147,14 +147,11 @@ export const main = sdk.setupMain(async ({ effects }) => {
         },
         ready: {
           display: null, // internal sidecar
-          fn: async () => {
-            const result = await redisSub.exec([
-              'redis-cli',
-              '--no-auth-warning',
-              '-a',
-              redisPassword,
-              'ping',
-            ])
+          fn: async (signal) => {
+            const result = await redisSub.exec(
+              ['redis-cli', '--no-auth-warning', '-a', redisPassword, 'ping'],
+              { abort: signal },
+            )
             return result.exitCode === 0 &&
               result.stdout.toString().trim() === 'PONG'
               ? { result: 'success', message: i18n('Redis is ready') }
@@ -185,11 +182,12 @@ export const main = sdk.setupMain(async ({ effects }) => {
           // checks Postgres and Redis but never S3, so a broken object store is
           // invisible while every media upload and git push fails.
           display: i18n('Media & Git Storage'),
-          fn: () =>
+          fn: (signal) =>
             sdk.healthCheck.checkWebUrl(
               effects,
               `http://127.0.0.1:${MINIO_PORT}/minio/health/live`,
               {
+                signal,
                 successMessage: i18n('Media and git storage are reachable'),
                 errorMessage: i18n(
                   'Media and git storage are unreachable — uploads and git operations will fail',
@@ -304,11 +302,12 @@ export const main = sdk.setupMain(async ({ effects }) => {
         },
         ready: {
           display: i18n('Buzz Relay'),
-          fn: () =>
+          fn: (signal) =>
             sdk.healthCheck.checkWebUrl(
               effects,
               `http://127.0.0.1:${RELAY_HEALTH_PORT}/_readiness`,
               {
+                signal,
                 successMessage: i18n('Buzz Relay is ready'),
                 errorMessage: i18n('Buzz Relay is not ready'),
               },
