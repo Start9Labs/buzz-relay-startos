@@ -60,7 +60,9 @@ export function getRelayDomains(effects: T.Effects): Promise<string[]> {
         Object.values(host.bindings)
           .flatMap((b) => Object.values(b.interfaces))
           .find((i) => i.id === relayInterfaceId)
-      return iface ? iface.addressInfo.filter({ kind: 'domain' }).format() : []
+      return iface
+        ? iface.addressInfo.nonLocal.filter({ kind: 'domain' }).format()
+        : []
     })
     .once()
 }

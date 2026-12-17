@@ -141,6 +141,7 @@ Sets the owner's Nostr public key. Run it when prompted by its task, or to hand 
 
 **Not user-facing in the Actions list.** It is `visibility: 'hidden'` and reachable only through the critical task that raises it, so a user is never told to go find it. It is also `only-stopped`, because the value it writes is consumed at first start.
 
+- **It offers and accepts only the interface's switched-on domains**, never the bridge name `startos.internal` that other services on the server use.
 - **The form preselects no address**, so the permanent identity is always a deliberate choice.
 - **What it changes:** `relayUrl` in `store.json`, which first start converts into `boundRelayUrl`.
 - **Repeat safety:** effectively one-way. Changing it after the relay has bound does not move the community — see [File Models](#file-models).

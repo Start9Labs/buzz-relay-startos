@@ -55,6 +55,13 @@ export const setRelayUrl = sdk.Action.withInput(
       )
     }
 
+    // An empty picker accepts any string, and an address can go away after the form opens.
+    if (!bound && !(await getRelayDomains(effects)).includes(input.url)) {
+      throw new Error(
+        i18n('Choose an address switched on for the Buzz Relay interface.'),
+      )
+    }
+
     await storeJson.merge(effects, { relayUrl: input.url })
 
     await sdk.action.createOwnTask(effects, setOwnerPubkey, 'critical', {

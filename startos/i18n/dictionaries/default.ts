@@ -70,6 +70,7 @@ const dict = {
   'Configure Push Notifications': 104,
   'Turn mobile push notifications on or off.': 105,
   'Changing this setting restarts a running relay. Turning push off keeps queued notifications. Review the queue before turning push back on.': 106,
+  'Choose an address switched on for the Buzz Relay interface.': 107,
 
   // init/migrateDatabase.ts
   'Applying database migrations': 98,
