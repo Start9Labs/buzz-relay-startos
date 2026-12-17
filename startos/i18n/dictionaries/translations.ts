@@ -57,6 +57,7 @@ export default {
     104: 'Configurar notificaciones push',
     105: 'Activa o desactiva las notificaciones push móviles.',
     106: 'Cambiar este ajuste reinicia el relay si está en ejecución. Al desactivar las notificaciones push se conservan las notificaciones en cola. Revisa la cola antes de volver a activarlas.',
+    107: 'Elige una dirección activada en la interfaz de Buzz Relay.',
   },
   de_DE: {
     0: 'Starte Buzz Relay!',
@@ -114,6 +115,7 @@ export default {
     104: 'Push-Benachrichtigungen konfigurieren',
     105: 'Schaltet mobile Push-Benachrichtigungen ein oder aus.',
     106: 'Eine Änderung dieser Einstellung startet das laufende Relay neu. Beim Ausschalten bleiben wartende Benachrichtigungen erhalten. Prüfen Sie die Warteschlange vor dem Wiedereinschalten.',
+    107: 'Wählen Sie eine Adresse, die für die Buzz-Relay-Schnittstelle eingeschaltet ist.',
   },
   pl_PL: {
     0: 'Uruchamianie Buzz Relay!',
@@ -171,6 +173,7 @@ export default {
     104: 'Skonfiguruj powiadomienia push',
     105: 'Włącza lub wyłącza mobilne powiadomienia push.',
     106: 'Zmiana tego ustawienia powoduje ponowne uruchomienie działającego przekaźnika. Wyłączenie powiadomień push nie usuwa powiadomień z kolejki. Sprawdź kolejkę przed ponownym włączeniem.',
+    107: 'Wybierz adres włączony dla interfejsu Buzz Relay.',
   },
   fr_FR: {
     0: 'Démarrage de Buzz Relay !',
@@ -228,5 +231,6 @@ export default {
     104: 'Configurer les notifications push',
     105: 'Active ou désactive les notifications push mobiles.',
     106: 'Modifier ce réglage redémarre le relais en cours de fonctionnement. La désactivation conserve les notifications en attente. Vérifiez la file avant de les réactiver.',
+    107: "Choisissez une adresse activée pour l'interface Buzz Relay.",
   },
 } satisfies Record<string, LangDict>

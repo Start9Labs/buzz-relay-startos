@@ -1,17 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '0.3.0:3',
+  version: '0.3.0:4',
   releaseNotes: {
-    en_US: 'Fixes a hang when stopping or updating Buzz Relay.',
+    en_US:
+      'Set Relay Address/URL offers and accepts only the domains switched on for the Buzz Relay interface.',
     es_ES:
-      'Corrige un bloqueo que podía impedir detener o actualizar Buzz Relay.',
+      'Establecer dirección/URL del relay ofrece y acepta solo los dominios activados en la interfaz de Buzz Relay.',
     de_DE:
-      'Behebt einen Fehler, durch den Buzz Relay beim Stoppen oder Aktualisieren hängen bleiben konnte.',
+      'Relay-Adresse/URL festlegen bietet nur die Domains an, die für die Buzz-Relay-Schnittstelle eingeschaltet sind, und akzeptiert nur diese.',
     pl_PL:
-      'Naprawia błąd, który mógł blokować zatrzymanie lub aktualizację usługi Buzz Relay.',
+      'Ustaw adres/URL relay proponuje i akceptuje tylko domeny włączone dla interfejsu Buzz Relay.',
     fr_FR:
-      'Corrige un blocage qui pouvait empêcher l’arrêt ou la mise à jour de Buzz Relay.',
+      "Définir l'adresse/URL du relais ne propose et n'accepte que les domaines activés pour l'interface Buzz Relay.",
   },
   migrations: {
     up: async ({ effects }) => {},
