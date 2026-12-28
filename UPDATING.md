@@ -34,9 +34,8 @@ curl -sL "https://raw.githubusercontent.com/block/buzz/$COMMIT/crates/buzz-relay
 ## Applying the bump
 
 1. `startos/manifest/index.ts` — set the `buzz-relay` image's `IMAGE` build
-   arg to `ghcr.io/block/buzz:<release tag>`. The other images never move
-   the package version. `pgsty/silo` and `pgsty/mc` are pinned to exact
-   releases: move both to their newest release whenever the package ships.
+   arg to `ghcr.io/block/buzz:<release tag>`. Move the exact `pgsty/silo`
+   and `pgsty/mc` pins to their newest stable releases whenever the package ships.
    `postgres`, `redis` and `caddy` follow their major-version tags.
 2. `startos/versions/current.ts` — set `version` to `<crate version>:0`, or bump
    the revision instead if the crate version has not moved since the last

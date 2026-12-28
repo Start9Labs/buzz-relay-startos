@@ -120,7 +120,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
 
   /**
    * ======================== Caddy (public entrypoint) ========================
-   * The only process StartOS binds. Everything else listens on loopback.
+   * The only process StartOS binds.
    */
   const caddySub = sdk.SubContainer.of(
     effects,
@@ -345,7 +345,6 @@ export const main = sdk.setupMain(async ({ effects }) => {
           // first poll can land in that gap and crash-loop the whole package.
           gracePeriod: 30_000,
         },
-        // Both are loopback-only, so nothing is reachable until Caddy is up.
         requires: ['buzz-relay', 'pairing-relay'],
       })
   )
