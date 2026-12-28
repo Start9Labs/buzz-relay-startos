@@ -1,9 +1,10 @@
 // The one port StartOS binds. Caddy owns it and fans out to the two upstream
-// processes below, neither of which is reachable from outside the container.
+// processes below.
 export const PROXY_PORT = 80
 
 // Ports the buzz-relay binary binds inside its own subcontainer, matching
-// deploy/compose/compose.yml in block/buzz. Loopback only -- Caddy fronts it.
+// deploy/compose/compose.yml in block/buzz. RELAY_PORT is loopback only -- Caddy
+// fronts it. The relay binds RELAY_HEALTH_PORT on every IPv4 address.
 export const RELAY_PORT = 3000
 export const RELAY_HEALTH_PORT = 8080
 // Device-pairing sidecar (buzz-pair-relay, bundled in the same image), on its
