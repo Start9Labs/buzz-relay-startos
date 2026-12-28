@@ -120,7 +120,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
 
   /**
    * ======================== Caddy (public entrypoint) ========================
-   * The only process StartOS binds. Everything else listens on loopback.
+   * The only process StartOS binds.
    */
   const caddySub = sdk.SubContainer.of(
     effects,
@@ -139,6 +139,8 @@ export const main = sdk.setupMain(async ({ effects }) => {
         subcontainer: redisSub,
         exec: {
           command: sdk.useEntrypoint([
+            '--bind',
+            '127.0.0.1',
             '--requirepass',
             redisPassword,
             '--appendonly',
@@ -169,8 +171,10 @@ export const main = sdk.setupMain(async ({ effects }) => {
           command: sdk.useEntrypoint([
             'server',
             '/data',
+            '--address',
+            `127.0.0.1:${MINIO_PORT}`,
             '--console-address',
-            ':9001',
+            '127.0.0.1:9001',
           ]),
           env: {
             MINIO_ROOT_USER: minioAccessKey,
@@ -341,7 +345,6 @@ export const main = sdk.setupMain(async ({ effects }) => {
           // first poll can land in that gap and crash-loop the whole package.
           gracePeriod: 30_000,
         },
-        // Both are loopback-only, so nothing is reachable until Caddy is up.
         requires: ['buzz-relay', 'pairing-relay'],
       })
   )

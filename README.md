@@ -95,13 +95,15 @@ None. PostgreSQL, Redis, and object storage are bundled as private sidecars rath
 
 ## Network Access and Interfaces
 
-One interface. Caddy fronts everything, so the relay and pairing ports are never published directly.
+One interface. Caddy proxies the relay and pairing endpoints; StartOS does not publish their ports directly.
 
 | Interface | Id      | Type | Port | Description                                      |
 | --------- | ------- | ---- | ---- | ------------------------------------------------ |
 | Relay     | `relay` | api  | 80   | Nostr relay, and the pairing endpoint at `/pair` |
 
-Bound on the `buzz` MultiHost with `preferredExternalPort: 80`, not masked. Internally the relay listens on `3000` (health on `8080`), pairing on `5000`, and MinIO on `9000`; none of those are exposed.
+Bound on the `buzz` MultiHost with `preferredExternalPort: 80`, not masked. The relay's client listener (`3000`), pairing (`5000`), Silo's API (`9000`) and console (`9001`), PostgreSQL, and Redis listen on loopback only.
+
+The upstream relay's separate health and metrics listeners are reachable on the service bridge but have no StartOS binding.
 
 ## Installation and First-Run Flow
 

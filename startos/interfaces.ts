@@ -3,9 +3,8 @@ import { i18n } from './i18n'
 import { sdk } from './sdk'
 import { PROXY_PORT } from './utils'
 
-// One host, one binding, one interface -- Caddy's port. Both upstream processes
-// sit behind it on loopback, so there is a single address to add a domain to and
-// nothing to keep in sync. Adding a second binding would also reintroduce
+// One host, one binding, one interface -- Caddy's port. It proxies the relay and
+// pairing endpoints over loopback. A second binding reintroduces
 // StartOS's public-domain isolation: a public domain is scoped to the binding it
 // was added to and auto-disabled on every sibling, so a second binding would
 // silently lose the domain (start-core, net/host/address.rs).
