@@ -101,7 +101,7 @@ One interface. Caddy fronts everything, so the relay and pairing ports are never
 | --------- | ------- | ---- | ---- | ------------------------------------------------ |
 | Relay     | `relay` | api  | 80   | Nostr relay, and the pairing endpoint at `/pair` |
 
-Bound on the `buzz` MultiHost with `preferredExternalPort: 80`, not masked. Internally the relay listens on `3000` (health on `8080`), pairing on `5000`, and MinIO on `9000`; none of those are exposed.
+Bound on the `buzz` MultiHost with `preferredExternalPort: 80`, not masked. Internally the relay listens on `3000` (health on `8080`), pairing on `5000`, and MinIO on `9000`; those, PostgreSQL and Redis all listen on loopback only, so neither the network nor another service on the server can reach them.
 
 ## Installation and First-Run Flow
 

@@ -139,6 +139,8 @@ export const main = sdk.setupMain(async ({ effects }) => {
         subcontainer: redisSub,
         exec: {
           command: sdk.useEntrypoint([
+            '--bind',
+            '127.0.0.1',
             '--requirepass',
             redisPassword,
             '--appendonly',
@@ -169,8 +171,10 @@ export const main = sdk.setupMain(async ({ effects }) => {
           command: sdk.useEntrypoint([
             'server',
             '/data',
+            '--address',
+            `127.0.0.1:${MINIO_PORT}`,
             '--console-address',
-            ':9001',
+            '127.0.0.1:9001',
           ]),
           env: {
             MINIO_ROOT_USER: minioAccessKey,
