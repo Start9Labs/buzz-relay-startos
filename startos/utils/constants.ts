@@ -19,7 +19,7 @@ export const PAIRING_PATH = '/pair'
 export const MINIO_PORT = 9000
 export const MINIO_BUCKET = 'buzz-media'
 
-// Buzz Relay 0.3.0 requires the legacy delivery path.
+// The public gateway does not serve /v1/deliveries.
 export const PUSH_GATEWAY_DELIVERY_URL =
   'https://push.buzz.xyz/v1/deliveries/apns'
 

@@ -2,7 +2,7 @@
 
 Upstream is the prebuilt image `ghcr.io/block/buzz`, built from the `block/buzz`
 monorepo. Since `0.3.0` the registry carries relay release tags (`:0.3.0`),
-moving aliases (`:0.3`, `:latest`) and per-commit `sha-<short>` tags, plus the
+moving aliases (`:0.5`, `:latest`) and per-commit `sha-<short>` tags, plus the
 floating `:main`. This package pins an exact release tag, never an alias or
 `:main`, so an install can never pull an image it has not been tested against.
 A bump is a deliberate act, not something `npm update` or a floating tag does
@@ -13,15 +13,15 @@ commit, which for a release tag is the release number itself.
 
 ## Determining the upstream version
 
-The current pin is the `IMAGE` build arg of the `buzz-relay` image in
-`startos/manifest/index.ts`, which the root `Dockerfile` builds on.
+The current pin is the `buzz-relay` image's `dockerTag` in
+`startos/manifest/index.ts`.
 
 Take the newest relay release tag. Its index annotation
 `org.opencontainers.image.revision` names the commit; read the crate version
 there to confirm it matches the tag, and confirm the image is multi-arch:
 
 ```bash
-TAG=0.3.0
+TAG=0.5.0
 TOKEN=$(curl -s "https://ghcr.io/token?scope=repository:block/buzz:pull&service=ghcr.io" | jq -r .token)
 curl -s -H "Authorization: Bearer $TOKEN" \
   -H "Accept: application/vnd.oci.image.index.v1+json" \
@@ -33,8 +33,8 @@ curl -sL "https://raw.githubusercontent.com/block/buzz/$COMMIT/crates/buzz-relay
 
 ## Applying the bump
 
-1. `startos/manifest/index.ts` — set the `buzz-relay` image's `IMAGE` build
-   arg to `ghcr.io/block/buzz:<release tag>`. Move the exact `pgsty/silo`
+1. `startos/manifest/index.ts` — set the `buzz-relay` image's `dockerTag`
+   to `ghcr.io/block/buzz:<release tag>`. Move the exact `pgsty/silo`
    and `pgsty/mc` pins to their newest stable releases whenever the package ships.
    `postgres`, `redis` and `caddy` follow their major-version tags.
 2. `startos/versions/current.ts` — set `version` to `<crate version>:0`, or bump
@@ -44,7 +44,9 @@ curl -sL "https://raw.githubusercontent.com/block/buzz/$COMMIT/crates/buzz-relay
    `crates/buzz-relay/src/config.rs` against the env block in `startos/main.ts`.
    A silently-dropped variable will not fail the build. Switch the path in
    `PUSH_GATEWAY_DELIVERY_URL` (`startos/utils/constants.ts`) to `/v1/deliveries`
-   once the pinned relay accepts it, and verify push through the public gateway.
+   once the public gateway serves it (relay `0.5.0` accepts either): an
+   unauthenticated POST there returns 403, like any unknown path, until it does.
+   Verify push through the gateway afterwards.
 4. Re-read `crates/buzz-pair-relay/src/lib.rs`'s "Deployment" section. It is the
    contract `assets/Caddyfile` implements — the sidecar stays on loopback, only
    `/pair` reaches it, and the proxy enforces the read timeout. If upstream
@@ -53,9 +55,15 @@ curl -sL "https://raw.githubusercontent.com/block/buzz/$COMMIT/crates/buzz-relay
    `list-members` table format is parsed by `parseMembers` in
    `startos/utils/buzzAdmin.ts`, and a column change there breaks parsing
    silently.
-   The action also assumes the owner appears as a `list-members` row it must
-   never offer, and that a role change needs a `remove-member` before the
-   `add-member` (upstream inserts `ON CONFLICT … DO NOTHING`).
+   `add-member` does not update roles, and `remove-member` also removes non-owner
+   agents. Role changes use Buzz's owner-authorized role update, not these CLI
+   commands. `removeMember` accepts exit codes 2 (already absent) and 6 (removal
+   committed but disconnect not confirmed), and reads whether the disconnects
+   were published from the line `disconnect published`.
+6. Read "Before you upgrade" for every release crossed in
+   `crates/buzz-relay/CHANGELOG.md`. Upstream documents required stops,
+   backfills and scripts there, and an update here skips straight to the newest
+   release, so each step has to run in the new version's migration.
 
 ## Schema migration compatibility
 
@@ -70,8 +78,14 @@ GitHub's compare truncates its file list on a large range) and read every new
 file for a `RAISE EXCEPTION`. A fresh install never exercises populated-data
 guards.
 
-The guards that matter as of `0.3.0` (migrations `0069`–`0086`):
+The guards that matter as of `0.5.0`:
 
+- `20261210222100` refuses `moderation_reports` and `moderation_actions` rows
+  with no channel. The `0.5.0:0` migration lets it stop there, repairs the rows
+  and migrates again (`utils/databaseJob.ts`). The repair cannot run first:
+  `0102` drops the foreign key that rejects the home channel id.
+- Index builds on existing tables run under a lock and statement budget, usually
+  5 or 30 seconds. A database too large for one fails the update.
 - Upstream's migrator prebuilds missing indexes for `0076`, `0078`, and
   `0081`, each in its own transaction under a one-second lock and five-second
   statement budget. `0086` builds its index inline under the same budgets.

@@ -2,7 +2,12 @@ import { T } from '@start9labs/start-sdk'
 import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
-import { execBuzzAdmin, parseMembers, toHexPubkey } from '../utils'
+import {
+  execBuzzAdmin,
+  parseMembers,
+  removeMember,
+  toHexPubkey,
+} from '../utils'
 
 const { InputSpec, List, Value } = sdk
 
@@ -12,7 +17,7 @@ const inputSpec = InputSpec.of({
       {
         name: i18n('Members'),
         description: i18n(
-          'Everyone allowed on this relay besides the owner. Removing someone revokes their access immediately; changes apply when you save.',
+          'Everyone allowed on this relay besides the owner. Removing someone also removes their agents. Changes apply when you save.',
         ),
       },
       {
@@ -27,7 +32,7 @@ const inputSpec = InputSpec.of({
             description: i18n(
               'What to call this person, so you can tell members apart. StartOS stores this name; the relay and Buzz clients never see it.',
             ),
-            required: true,
+            required: false,
             masked: false,
             default: null,
             minLength: null,
@@ -56,7 +61,7 @@ const inputSpec = InputSpec.of({
           role: Value.select({
             name: i18n('Role'),
             description: i18n(
-              '- Member: reads and writes on the relay\n- Admin: also adds and removes other members',
+              'Choose a role when adding a member. To change an existing role, sign in to Buzz as the relay owner.\n\n- Member: reads and writes on the relay\n- Admin: also adds and removes other members',
             ),
             default: 'member',
             values: {
@@ -75,7 +80,7 @@ export const manageMembers = sdk.Action.withInput(
   async () => ({
     name: i18n('Manage Members'),
     description: i18n(
-      'Add, remove, rename, and set the role of everyone allowed on this relay.',
+      'Add or remove members and edit their names. Choose a role when adding a member.',
     ),
     warning: null,
     allowedStatuses: 'only-running',
@@ -93,7 +98,7 @@ export const manageMembers = sdk.Action.withInput(
 
     return {
       members: (await currentMembers(effects)).map((m) => ({
-        name: names.get(m.pubkey) ?? '',
+        name: names.get(m.pubkey) || null,
         ...m,
       })),
     }
@@ -108,7 +113,7 @@ export const manageMembers = sdk.Action.withInput(
         )
       }
       return {
-        name: m.name.trim(),
+        name: m.name?.trim() ?? '',
         pubkey: toHexPubkey(m.pubkey),
         role: m.role,
       }
@@ -116,7 +121,8 @@ export const manageMembers = sdk.Action.withInput(
 
     // An npub and its own hex form pass the form's uniqueBy, which compares the
     // raw strings.
-    if (new Set(desired.map((m) => m.pubkey)).size !== desired.length) {
+    const desiredPubkeys = new Set(desired.map((m) => m.pubkey))
+    if (desiredPubkeys.size !== desired.length) {
       throw new Error(
         i18n(
           'The same Nostr identity is listed twice. Each member can appear only once.',
@@ -134,31 +140,54 @@ export const manageMembers = sdk.Action.withInput(
     }
 
     const current = await currentMembers(effects)
-    const desiredRoles = new Map(desired.map((m) => [m.pubkey, m.role]))
     const currentRoles = new Map(current.map((m) => [m.pubkey, m.role]))
-
-    // buzz-admin's add-member is ON CONFLICT DO NOTHING, so a role change is a
-    // removal followed by an add rather than an update.
-    for (const m of current) {
-      if (desiredRoles.get(m.pubkey) !== m.role) {
-        await execBuzzAdmin(effects, ['remove-member', '--pubkey', m.pubkey], {
-          write: true,
-        })
-      }
-    }
-    for (const m of desired) {
-      if (currentRoles.get(m.pubkey) !== m.role) {
-        await execBuzzAdmin(
-          effects,
-          ['add-member', '--pubkey', m.pubkey, '--role', m.role],
-          { write: true },
+    for (const { pubkey, role } of desired) {
+      const currentRole = currentRoles.get(pubkey)
+      if (currentRole && currentRole !== role) {
+        throw new Error(
+          i18n(
+            'No changes were saved. Change roles of existing members in Buzz as the relay owner.',
+          ),
         )
       }
     }
 
-    await storeJson.merge(effects, {
-      memberNames: desired.map(({ pubkey, name }) => ({ pubkey, name })),
-    })
+    const removals = current.filter(({ pubkey }) => !desiredPubkeys.has(pubkey))
+    let restartRequired = false
+    try {
+      for (const { pubkey } of removals) {
+        if (!(await removeMember(effects, pubkey))) restartRequired = true
+      }
+      for (const { pubkey, role } of desired) {
+        if (!currentRoles.has(pubkey)) {
+          await execBuzzAdmin(
+            effects,
+            ['add-member', '--pubkey', pubkey, '--role', role],
+            { write: true },
+          )
+        }
+      }
+
+      const remaining = removals.length
+        ? new Set((await currentMembers(effects)).map(({ pubkey }) => pubkey))
+        : desiredPubkeys
+      await storeJson.merge(effects, {
+        memberNames: desired
+          .filter(({ pubkey, name }) => name && remaining.has(pubkey))
+          .map(({ pubkey, name }) => ({ pubkey, name })),
+      })
+    } finally {
+      if (restartRequired) await effects.restart()
+    }
+
+    if (restartRequired) {
+      return {
+        version: '1',
+        title: i18n('Manage Members'),
+        message: i18n('Buzz Relay is restarting to close open sessions.'),
+        result: null,
+      }
+    }
   },
 )
 

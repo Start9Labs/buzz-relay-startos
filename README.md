@@ -35,12 +35,12 @@
 
 ## Image and Container Runtime
 
-Four upstream images, unmodified except for the relay's, whose CA store is upgraded by the root `Dockerfile`, a temporary layer that comes out once upstream ships an image built on a fixed store. The relay's datastores are bundled rather than declared as StartOS dependencies, so everything below runs inside this one service.
+Upstream images, unmodified. The relay's datastores are bundled rather than declared as StartOS dependencies, so everything below runs inside this one service.
 
-| Property      | Value                                                                       |
-| ------------- | --------------------------------------------------------------------------- |
-| Images        | `ghcr.io/block/buzz` + root `Dockerfile`, `postgres`, `redis`, `pgsty/silo` |
-| Architectures | x86_64, aarch64                                                             |
+| Property      | Value                                                                        |
+| ------------- | ---------------------------------------------------------------------------- |
+| Images        | `ghcr.io/block/buzz`, `postgres`, `redis`, `pgsty/silo`, `pgsty/mc`, `caddy` |
+| Architectures | x86_64, aarch64                                                              |
 
 | Subcontainer    | Image        | Purpose                                                          |
 | --------------- | ------------ | ---------------------------------------------------------------- |
@@ -111,7 +111,7 @@ Install generates every internal secret into `store.json` (`init/seedFiles.ts`) 
 
 That ordering is deliberate rather than incidental. The address is not auto-defaulted because first start turns the choice into `boundRelayUrl` permanently, so the package refuses to guess on the user's behalf. See [Tasks](#tasks) for the sequence and [File Models](#file-models) for why it is irreversible.
 
-Install, update and restore start PostgreSQL temporarily and run upstream's `buzz-admin migrate` before normal startup (`init/migrateDatabase.ts`). A migration failure fails initialization; on an update, StartOS restores the previous package and data instead of accepting a relay that cannot start. The running relay has `BUZZ_AUTO_MIGRATE=false`. Init and normal startup share the PostgreSQL daemon definition and connection URL in `utils/index.ts`.
+Install, update and restore start PostgreSQL temporarily and run upstream's `buzz-admin migrate` before normal startup (`init/migrateDatabase.ts`, through `utils/databaseJob.ts`). An update from a version older than `0.5.0:0` first runs the `0.5.0:0` version migration, which adds the two data repairs upstream requires on the way to `0.5.0`: moderation rows with no channel get the home channel id, and reactions and edits that old deletions left behind are removed with upstream's script (`assets/remove-deleted-reactions-and-edits.sql`). A migration failure fails initialization; on an update, StartOS restores the previous package and data instead of accepting a relay that cannot start. The running relay has `BUZZ_AUTO_MIGRATE=false`. Init and normal startup share the PostgreSQL daemon definition and connection URL in `utils/index.ts`.
 
 ## Actions
 
@@ -119,11 +119,11 @@ Three are user-facing. The fourth is hidden and reachable only through the task 
 
 ### Manage Members
 
-Add or remove relay members and set their roles. Run it whenever the membership of the community changes.
+Add or remove relay members, edit their names and assign roles to new members. To change an existing member's role, use Buzz as the relay owner.
 
 - **What it changes:** the upstream roster via `buzz-admin`, plus `memberNames` in `store.json` for the display names upstream does not store.
-- **Availability:** only while the service is running — it shells into the relay to read the live roster.
-- **Repeat safety:** idempotent; it writes the full membership each time.
+- **Availability:** only while the service is running — it uses `buzz-admin` to read the live roster.
+- **Removal:** removing someone also removes their agents' memberships, except the relay owner. If `buzz-admin` cannot confirm it published their disconnect requests, the action restarts the relay.
 
 ### Configure Push Notifications
 
@@ -172,7 +172,7 @@ Six daemons report readiness, but only two are shown to the user. The rest pass 
 | `pairing-relay` | — internal            | port `5000` listening                 | 30s          |
 | `caddy`         | — internal            | port `80` listening                   | 30s          |
 
-"Media & Git Storage" is shown because the relay's own `/_readiness` covers PostgreSQL and Redis but not object storage, so without it a broken MinIO would be invisible while every upload and git push fails.
+"Media & Git Storage" is shown because the relay's own `/_readiness` reports only that its process is up, not whether its dependencies are, so without it a broken MinIO would be invisible while every upload and git push fails.
 
 **A user reporting "no health checks shown but the service is restarting"** is seeing an internal check fail — the service page will not name which. Read the service logs and identify the subcontainer from them, since the internal checks are invisible by design.
 
@@ -188,10 +188,10 @@ The dump authenticates with `pgPassword` from `store.json`, so the two halves ar
 ## Limitations and Differences
 
 1. **The relay's address is permanent in practice.** First start binds the community to it, and re-pointing strands the original community rather than moving it — see [File Models](#file-models).
-2. **Single-owner and closed by design.** One owner pubkey, and membership is managed only through the Manage Members action.
+2. **Single-owner and closed by design.** One owner pubkey. Membership is managed through Buzz or the Manage Members action.
 3. **The datastores are private.** PostgreSQL, Redis, and MinIO are sidecars of this service and cannot be shared with, or substituted by, other StartOS services.
 4. **Member display names are local.** They live in `store.json`, not upstream, so they do not follow members to another relay.
-5. **No browsable web page.** A browser opening the relay's address gets a 404: `/` serves only the NIP-11 document and WebSocket upgrades, and the bundled web assets answer invite links (`/invite/<token>`) and `/assets/`. The interface is `type: 'api'` for that reason; members connect with Buzz Desktop or another Nostr client.
+5. **No browsable web page.** A browser opening the relay's address gets a 404: `/` serves only the NIP-11 document and WebSocket upgrades, and the bundled web assets answer invite links (`/invite/<token>`), `buzz://` link pages (`/open/…`) and `/assets/`. The interface is `type: 'api'` for that reason; members connect with Buzz Desktop or another Nostr client.
 6. **Listed channel names are unique within a community, ignoring case.** This covers open, not unlisted, not deleted streams and forums; archived channels still hold their names. PostgreSQL enforces the rule with a unique index.
 7. **A completed update cannot be undone.** `versions/current.ts` declares `down: IMPOSSIBLE`, so StartOS refuses any downgrade. Schema migrations run during initialization, while an unsuccessful update can still roll back — see `UPDATING.md`.
 
@@ -201,7 +201,7 @@ The dump authenticates with `pgPassword` from `store.json`, so the two halves ar
 
 ```yaml
 package_id: buzz-relay
-image: ghcr.io/block/buzz + root Dockerfile (CA store upgrade) # plus postgres, redis, pgsty/silo
+image: ghcr.io/block/buzz # plus postgres, redis, pgsty/silo, pgsty/mc, caddy
 architectures:
   - x86_64
   - aarch64

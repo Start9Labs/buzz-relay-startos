@@ -5,6 +5,7 @@ import { POSTGRES_DB, POSTGRES_PATH, POSTGRES_USER } from './constants'
 
 export * from './buzzAdmin'
 export * from './constants'
+export * from './databaseJob'
 export * from './nostr'
 export * from './pubkey'
 
