@@ -55,11 +55,10 @@ curl -sL "https://raw.githubusercontent.com/block/buzz/$COMMIT/crates/buzz-relay
    `list-members` table format is parsed by `parseMembers` in
    `startos/utils/buzzAdmin.ts`, and a column change there breaks parsing
    silently.
-   The action also assumes the owner appears as a `list-members` row it must
-   never offer, and that a role change needs a `remove-member` before the
-   `add-member` (upstream inserts `ON CONFLICT … DO NOTHING`).
-   `removeMember` in `buzzAdmin.ts` depends on `remove-member`'s exit code 6, a
-   committed removal whose disconnect was not confirmed.
+   `add-member` does not update roles, and `remove-member` also removes non-owner
+   agents. Role changes use Buzz's owner-authorized role update, not these CLI
+   commands. `removeMember` accepts exit codes 2 (already absent) and 6 (removal
+   committed but disconnect not confirmed). Neither confirms disconnect publication.
 6. Read "Before you upgrade" for every release crossed in
    `crates/buzz-relay/CHANGELOG.md`. Upstream documents required stops,
    backfills and scripts there, and an update here skips straight to the newest

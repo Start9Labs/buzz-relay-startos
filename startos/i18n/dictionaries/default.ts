@@ -40,15 +40,15 @@ const dict = {
   'Mobile pairing is not ready': 32,
   // actions/manageMembers.ts
   'Manage Members': 76,
-  'Add, remove, rename, and set the role of everyone allowed on this relay.': 77,
+  'Add or remove members and edit their names. Choose a role when adding a member.': 77,
   Members: 78,
-  'Everyone allowed on this relay besides the owner. Removing someone revokes their access immediately; changes apply when you save.': 79,
+  'Everyone allowed on this relay besides the owner. Removing someone also removes their agents, except the relay owner. Changes apply when you save.': 79,
   Name: 80,
   'What to call this person, so you can tell members apart. StartOS stores this name; the relay and Buzz clients never see it.': 81,
   'Nostr Public Key': 82,
   "This person's Nostr identity. Paste their npub (starts with npub1) or its 64-character hex public key.": 83,
   Role: 40,
-  '- Member: reads and writes on the relay\n- Admin: also adds and removes other members': 41,
+  'Choose a role when adding a member. To change an existing role, sign in to Buzz as the relay owner.\n\n- Member: reads and writes on the relay\n- Admin: also adds and removes other members': 41,
   Member: 42,
   Admin: 43,
   // Thrown out of action handlers -- StartOS renders these as the user's alert,
@@ -63,7 +63,8 @@ const dict = {
   'That npub is not valid — check it for typos. Every character matters, and the key carries its own checksum, so a single wrong character makes the whole key unreadable.': 65,
   'The same Nostr identity is listed twice. Each member can appear only once.': 84,
   "That is the relay owner's own key. The owner is always a member — change that identity with Set Relay Owner.": 85,
-  'Your changes were saved, but the relay did not confirm disconnecting everyone they affect. Restart Buzz Relay to end any open sessions.': 108,
+  'Buzz Relay is restarting to close open sessions.': 108,
+  'No changes were saved. Change roles of existing members in Buzz as the relay owner.': 109,
 
   // actions/configurePush.ts
   'Enable Push Notifications': 99,

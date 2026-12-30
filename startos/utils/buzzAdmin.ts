@@ -15,11 +15,11 @@ import { postgresUrl } from './index'
 // - add-member/remove-member additionally need BUZZ_RELAY_PRIVATE_KEY (to
 //   sign the updated kind:13534 membership roster) and REDIS_URL (to push
 //   it to live clients). list-members needs neither.
-export async function execBuzzAdmin(
+async function runBuzzAdmin(
   effects: T.Effects,
   args: string[],
-  opts: { write: boolean; allowedExitCodes?: number[] },
-): Promise<{ output: string; exitCode: number | null }> {
+  opts: { write: boolean },
+) {
   const store = await storeJson.read().once()
   const pgPassword = store?.pgPassword ?? ''
   const relayUrl = store?.relayUrl ?? ''
@@ -38,32 +38,38 @@ export async function execBuzzAdmin(
     { imageId: 'buzz-relay' },
     sdk.Mounts.of(),
     'buzz-admin',
-    async (sub) => {
-      const result = await sub.exec(['/usr/local/bin/buzz-admin', ...args], {
-        env,
-      })
-      if (!opts.allowedExitCodes?.includes(result.exitCode ?? -1))
-        result.throw()
-      return { output: result.stdout.toString(), exitCode: result.exitCode }
-    },
+    (sub) => sub.exec(['/usr/local/bin/buzz-admin', ...args], { env }),
   )
 }
 
-// buzz-admin's exit code for a committed removal whose disconnect no relay
-// process confirmed.
+export async function execBuzzAdmin(
+  effects: T.Effects,
+  args: string[],
+  opts: { write: boolean },
+): Promise<string> {
+  return (await runBuzzAdmin(effects, args, opts)).throw().stdout.toString()
+}
+
+const MEMBER_NOT_FOUND = 2
 const DISCONNECT_UNCONFIRMED = 6
 
-/** Removes a member. Resolves to whether the relay confirmed disconnecting them. */
+/** Removes a member and their non-owner agents. Returns whether disconnects were published. */
 export async function removeMember(
   effects: T.Effects,
   pubkey: string,
 ): Promise<boolean> {
-  const { exitCode } = await execBuzzAdmin(
+  const result = await runBuzzAdmin(
     effects,
     ['remove-member', '--pubkey', pubkey],
-    { write: true, allowedExitCodes: [DISCONNECT_UNCONFIRMED] },
+    { write: true },
   )
-  return exitCode !== DISCONNECT_UNCONFIRMED
+  if (
+    result.exitCode === MEMBER_NOT_FOUND ||
+    result.exitCode === DISCONNECT_UNCONFIRMED
+  )
+    return false
+  result.throw()
+  return true
 }
 
 // Parses buzz-admin list-members' fixed-width text table into structured

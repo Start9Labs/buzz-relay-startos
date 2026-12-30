@@ -182,9 +182,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
           },
         },
         ready: {
-          // Shown, unlike the other sidecars: the relay's own /_readiness
-          // checks Postgres and Redis but never S3, so a broken object store is
-          // invisible while every media upload and git push fails.
+          // Relay readiness does not check object storage.
           display: i18n('Media & Git Storage'),
           fn: (signal) =>
             sdk.healthCheck.checkWebUrl(
