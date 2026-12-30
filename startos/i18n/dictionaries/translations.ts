@@ -58,6 +58,7 @@ export default {
     105: 'Activa o desactiva las notificaciones push móviles.',
     106: 'Cambiar este ajuste reinicia el relay si está en ejecución. Al desactivar las notificaciones push se conservan las notificaciones en cola. Revisa la cola antes de volver a activarlas.',
     107: 'Elige una dirección activada en la interfaz de Buzz Relay.',
+    108: 'Los cambios se han guardado, pero el relay no ha confirmado la desconexión de todas las personas afectadas. Reinicia Buzz Relay para cerrar las sesiones que sigan abiertas.',
   },
   de_DE: {
     0: 'Starte Buzz Relay!',
@@ -116,6 +117,7 @@ export default {
     105: 'Schaltet mobile Push-Benachrichtigungen ein oder aus.',
     106: 'Eine Änderung dieser Einstellung startet das laufende Relay neu. Beim Ausschalten bleiben wartende Benachrichtigungen erhalten. Prüfen Sie die Warteschlange vor dem Wiedereinschalten.',
     107: 'Wählen Sie eine Adresse, die für die Buzz-Relay-Schnittstelle eingeschaltet ist.',
+    108: 'Die Änderungen wurden gespeichert, aber das Relay hat nicht bestätigt, dass alle betroffenen Personen getrennt wurden. Starten Sie Buzz Relay neu, um offene Sitzungen zu beenden.',
   },
   pl_PL: {
     0: 'Uruchamianie Buzz Relay!',
@@ -174,6 +176,7 @@ export default {
     105: 'Włącza lub wyłącza mobilne powiadomienia push.',
     106: 'Zmiana tego ustawienia powoduje ponowne uruchomienie działającego przekaźnika. Wyłączenie powiadomień push nie usuwa powiadomień z kolejki. Sprawdź kolejkę przed ponownym włączeniem.',
     107: 'Wybierz adres włączony dla interfejsu Buzz Relay.',
+    108: 'Zmiany zostały zapisane, ale przekaźnik nie potwierdził rozłączenia wszystkich osób, których dotyczą. Uruchom ponownie Buzz Relay, aby zakończyć otwarte sesje.',
   },
   fr_FR: {
     0: 'Démarrage de Buzz Relay !',
@@ -232,5 +235,6 @@ export default {
     105: 'Active ou désactive les notifications push mobiles.',
     106: 'Modifier ce réglage redémarre le relais en cours de fonctionnement. La désactivation conserve les notifications en attente. Vérifiez la file avant de les réactiver.',
     107: "Choisissez une adresse activée pour l'interface Buzz Relay.",
+    108: "Vos modifications ont été enregistrées, mais le relais n'a pas confirmé la déconnexion de toutes les personnes concernées. Redémarrez Buzz Relay pour mettre fin aux sessions encore ouvertes.",
   },
 } satisfies Record<string, LangDict>

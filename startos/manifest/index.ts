@@ -16,14 +16,12 @@ export const manifest = setupManifest({
   volumes: ['main', 'db'],
   images: {
     // Confirmed multi-arch (amd64 + arm64) via registry manifest inspection.
-    // Pinned to an upstream relay release tag (':0.3.0' = commit 75d38b6), not
-    // ':main' or the moving ':0.3' / ':latest' aliases, so an install can't
+    // Pinned to an upstream relay release tag (':0.5.0' = commit 0d208ba), not
+    // ':main' or the moving ':0.5' / ':latest' aliases, so an install can't
     // pull an untested image. Bump deliberately, with a fresh test pass, and
     // move the manifest version to match (see UPDATING.md).
     'buzz-relay': {
-      source: {
-        dockerBuild: { buildArgs: { IMAGE: 'ghcr.io/block/buzz:0.3.0' } },
-      },
+      source: { dockerTag: 'ghcr.io/block/buzz:0.5.0' },
       arch: ['x86_64', 'aarch64'],
     },
     postgres: {

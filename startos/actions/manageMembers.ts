@@ -2,7 +2,12 @@ import { T } from '@start9labs/start-sdk'
 import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
-import { execBuzzAdmin, parseMembers, toHexPubkey } from '../utils'
+import {
+  execBuzzAdmin,
+  parseMembers,
+  removeMember,
+  toHexPubkey,
+} from '../utils'
 
 const { InputSpec, List, Value } = sdk
 
@@ -139,11 +144,10 @@ export const manageMembers = sdk.Action.withInput(
 
     // buzz-admin's add-member is ON CONFLICT DO NOTHING, so a role change is a
     // removal followed by an add rather than an update.
+    let disconnected = true
     for (const m of current) {
       if (desiredRoles.get(m.pubkey) !== m.role) {
-        await execBuzzAdmin(effects, ['remove-member', '--pubkey', m.pubkey], {
-          write: true,
-        })
+        disconnected = (await removeMember(effects, m.pubkey)) && disconnected
       }
     }
     for (const m of desired) {
@@ -159,6 +163,14 @@ export const manageMembers = sdk.Action.withInput(
     await storeJson.merge(effects, {
       memberNames: desired.map(({ pubkey, name }) => ({ pubkey, name })),
     })
+
+    if (!disconnected) {
+      throw new Error(
+        i18n(
+          'Your changes were saved, but the relay did not confirm disconnecting everyone they affect. Restart Buzz Relay to end any open sessions.',
+        ),
+      )
+    }
   },
 )
 
@@ -166,7 +178,7 @@ export const manageMembers = sdk.Action.withInput(
 // and rejects 'owner' as a role, so it is never part of the editable list --
 // the Set Relay Owner action is what changes that identity.
 async function currentMembers(effects: T.Effects) {
-  const output = await execBuzzAdmin(effects, ['list-members'], {
+  const { output } = await execBuzzAdmin(effects, ['list-members'], {
     write: false,
   })
 

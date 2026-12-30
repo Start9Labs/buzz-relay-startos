@@ -18,8 +18,8 @@ import { postgresUrl } from './index'
 export async function execBuzzAdmin(
   effects: T.Effects,
   args: string[],
-  opts: { write: boolean },
-): Promise<string> {
+  opts: { write: boolean; allowedExitCodes?: number[] },
+): Promise<{ output: string; exitCode: number | null }> {
   const store = await storeJson.read().once()
   const pgPassword = store?.pgPassword ?? ''
   const relayUrl = store?.relayUrl ?? ''
@@ -33,21 +33,37 @@ export async function execBuzzAdmin(
     env.REDIS_URL = `redis://:${store?.redisPassword ?? ''}@127.0.0.1:6379`
   }
 
-  let output = ''
-  await sdk.SubContainer.withTemp(
+  return sdk.SubContainer.withTemp(
     effects,
     { imageId: 'buzz-relay' },
     sdk.Mounts.of(),
     'buzz-admin',
     async (sub) => {
-      const result = await sub.execFail(
-        ['/usr/local/bin/buzz-admin', ...args],
-        { env },
-      )
-      output = result.stdout.toString()
+      const result = await sub.exec(['/usr/local/bin/buzz-admin', ...args], {
+        env,
+      })
+      if (!opts.allowedExitCodes?.includes(result.exitCode ?? -1))
+        result.throw()
+      return { output: result.stdout.toString(), exitCode: result.exitCode }
     },
   )
-  return output
+}
+
+// buzz-admin's exit code for a committed removal whose disconnect no relay
+// process confirmed.
+const DISCONNECT_UNCONFIRMED = 6
+
+/** Removes a member. Resolves to whether the relay confirmed disconnecting them. */
+export async function removeMember(
+  effects: T.Effects,
+  pubkey: string,
+): Promise<boolean> {
+  const { exitCode } = await execBuzzAdmin(
+    effects,
+    ['remove-member', '--pubkey', pubkey],
+    { write: true, allowedExitCodes: [DISCONNECT_UNCONFIRMED] },
+  )
+  return exitCode !== DISCONNECT_UNCONFIRMED
 }
 
 // Parses buzz-admin list-members' fixed-width text table into structured

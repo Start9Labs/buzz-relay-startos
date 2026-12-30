@@ -63,6 +63,7 @@ const dict = {
   'That npub is not valid — check it for typos. Every character matters, and the key carries its own checksum, so a single wrong character makes the whole key unreadable.': 65,
   'The same Nostr identity is listed twice. Each member can appear only once.': 84,
   "That is the relay owner's own key. The owner is always a member — change that identity with Set Relay Owner.": 85,
+  'Your changes were saved, but the relay did not confirm disconnecting everyone they affect. Restart Buzz Relay to end any open sessions.': 108,
 
   // actions/configurePush.ts
   'Enable Push Notifications': 99,
@@ -72,7 +73,7 @@ const dict = {
   'Changing this setting restarts a running relay. Turning push off keeps queued notifications. Review the queue before turning push back on.': 106,
   'Choose an address switched on for the Buzz Relay interface.': 107,
 
-  // init/migrateDatabase.ts
+  // utils/databaseJob.ts
   'Applying database migrations': 98,
 } as const
 
