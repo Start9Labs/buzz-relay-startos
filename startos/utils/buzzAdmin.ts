@@ -64,12 +64,12 @@ export async function removeMember(
     { write: true },
   )
   if (
-    result.exitCode === MEMBER_NOT_FOUND ||
-    result.exitCode === DISCONNECT_UNCONFIRMED
+    result.exitCode !== MEMBER_NOT_FOUND &&
+    result.exitCode !== DISCONNECT_UNCONFIRMED
   )
-    return false
-  result.throw()
-  return true
+    result.throw()
+  // MEMBER_NOT_FOUND also retries the disconnect; only stdout reports its result.
+  return result.stdout.toString().includes('disconnect published')
 }
 
 // Parses buzz-admin list-members' fixed-width text table into structured

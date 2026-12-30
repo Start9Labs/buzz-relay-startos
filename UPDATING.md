@@ -58,7 +58,8 @@ curl -sL "https://raw.githubusercontent.com/block/buzz/$COMMIT/crates/buzz-relay
    `add-member` does not update roles, and `remove-member` also removes non-owner
    agents. Role changes use Buzz's owner-authorized role update, not these CLI
    commands. `removeMember` accepts exit codes 2 (already absent) and 6 (removal
-   committed but disconnect not confirmed). Neither confirms disconnect publication.
+   committed but disconnect not confirmed), and reads whether the disconnects
+   were published from the line `disconnect published`.
 6. Read "Before you upgrade" for every release crossed in
    `crates/buzz-relay/CHANGELOG.md`. Upstream documents required stops,
    backfills and scripts there, and an update here skips straight to the newest

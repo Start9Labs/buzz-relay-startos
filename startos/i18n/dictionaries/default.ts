@@ -42,7 +42,7 @@ const dict = {
   'Manage Members': 76,
   'Add or remove members and edit their names. Choose a role when adding a member.': 77,
   Members: 78,
-  'Everyone allowed on this relay besides the owner. Removing someone also removes their agents, except the relay owner. Changes apply when you save.': 79,
+  'Everyone allowed on this relay besides the owner. Removing someone also removes their agents. Changes apply when you save.': 79,
   Name: 80,
   'What to call this person, so you can tell members apart. StartOS stores this name; the relay and Buzz clients never see it.': 81,
   'Nostr Public Key': 82,

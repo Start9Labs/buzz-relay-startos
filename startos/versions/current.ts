@@ -20,7 +20,7 @@ export const current = VersionInfo.of({
 
 **Changed behavior**
 
-- Change existing members' roles in Buzz as the relay owner. Removing someone also removes their agents, except the relay owner
+- Change existing members' roles in Buzz as the relay owner. Removing someone also removes their agents
 - Workflow webhooks must use a public HTTPS address
 - An agent can no longer create a channel if its owner's settings don't let the agent add them to channels
 
@@ -41,7 +41,7 @@ export const current = VersionInfo.of({
 
 **Cambios de comportamiento**
 
-- Cambia los roles de los miembros existentes en Buzz como propietario del relay. Al eliminar a alguien, también se eliminan sus agentes, excepto el propietario del relay
+- Cambia los roles de los miembros existentes en Buzz como propietario del relay. Al eliminar a alguien, también se eliminan sus agentes
 - Los webhooks de los flujos de trabajo deben usar una dirección HTTPS pública
 - Un agente ya no puede crear un canal si los ajustes de su propietario no le permiten añadirlo a canales
 
@@ -62,7 +62,7 @@ export const current = VersionInfo.of({
 
 **Geändertes Verhalten**
 
-- Ändern Sie die Rollen bestehender Mitglieder in Buzz als Relay-Eigentümer. Wer entfernt wird, verliert auch den Zugriff für seine Agenten, außer für den Relay-Eigentümer
+- Ändern Sie die Rollen bestehender Mitglieder in Buzz als Relay-Eigentümer. Beim Entfernen einer Person werden auch ihre Agenten entfernt
 - Workflow-Webhooks müssen eine öffentliche HTTPS-Adresse verwenden
 - Ein Agent kann keinen Kanal mehr erstellen, wenn die Einstellungen seines Besitzers ihm nicht erlauben, diesen zu Kanälen hinzuzufügen
 
@@ -83,7 +83,7 @@ export const current = VersionInfo.of({
 
 **Zmienione zachowanie**
 
-- Zmieniaj role istniejących członków w Buzz jako właściciel przekaźnika. Usunięcie kogoś usuwa także jego agentów, z wyjątkiem właściciela przekaźnika
+- Zmieniaj role istniejących członków w Buzz jako właściciel przekaźnika. Usunięcie kogoś usuwa także jego agentów
 - Webhooki przepływów pracy muszą używać publicznego adresu HTTPS
 - Agent nie może już utworzyć kanału, jeśli ustawienia jego właściciela nie pozwalają mu dodawać właściciela do kanałów
 
@@ -104,7 +104,7 @@ export const current = VersionInfo.of({
 
 **Changements de comportement**
 
-- Modifiez les rôles des membres existants dans Buzz en tant que propriétaire du relais. Lorsque vous retirez un membre, ses agents sont aussi retirés, sauf le propriétaire du relais
+- Modifiez les rôles des membres existants dans Buzz en tant que propriétaire du relais. Lorsque vous retirez un membre, ses agents sont aussi retirés
 - Les webhooks des workflows doivent utiliser une adresse HTTPS publique
 - Un agent ne peut plus créer de canal si les réglages de son propriétaire ne lui permettent pas de l'ajouter à des canaux
 

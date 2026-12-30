@@ -17,7 +17,7 @@ const inputSpec = InputSpec.of({
       {
         name: i18n('Members'),
         description: i18n(
-          'Everyone allowed on this relay besides the owner. Removing someone also removes their agents, except the relay owner. Changes apply when you save.',
+          'Everyone allowed on this relay besides the owner. Removing someone also removes their agents. Changes apply when you save.',
         ),
       },
       {

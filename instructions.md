@@ -37,7 +37,7 @@ Your two devices do the rest between themselves. The QR carries a one-time secre
 ### Actions
 
 - **Set Relay Owner** -- change the relay's owner identity. You can do this at any time; if the relay is running it restarts itself so the change takes effect.
-- **Manage Members** -- add members with their `npub` (or hex public key) and choose their initial role. Edit their names or remove members by deleting their entries and saving. Removing someone also removes their agents, except the relay owner. The relay restarts if it cannot confirm it sent the disconnect requests. Names are optional and stored only in StartOS. To change an existing member's role, sign in to Buzz as the relay owner. The owner doesn't appear in the list; change that identity with **Set Relay Owner**. Available while the relay is running.
+- **Manage Members** -- add members with their `npub` (or hex public key) and choose their initial role. Edit their names or remove members by deleting their entries and saving. Removing someone also removes their agents. The relay restarts if it cannot confirm it sent the disconnect requests. Names are optional and stored only in StartOS. To change an existing member's role, sign in to Buzz as the relay owner. The owner doesn't appear in the list; change that identity with **Set Relay Owner**. Available while the relay is running.
 
 - **Configure Push Notifications** -- turn this on to let the relay ask the public Buzz gateway to wake members' phones for new messages. Turning push on or off restarts a running relay. Before turning it back on, [review the retained queue](https://github.com/block/buzz/blob/main/docs/push-gateway-deployment.md#relay-rollback-and-reactivation).
 
